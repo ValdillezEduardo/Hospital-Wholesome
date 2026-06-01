@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Wholesome - Panel Base de Datos</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .mongo-id { font-family: monospace; color: #6c757d; font-size: 0.8em; }
+        .table-responsive { max-height: 480px; overflow-y: auto; }
+        .selected-row { background-color: #e2e3e5; border: 2px solid #0d6efd !important; }
+    </style>
+</head>
+<body class="bg-light">
+
+    <nav class="navbar navbar-dark bg-dark shadow-sm">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand fw-bold text-primary" href="index.html">← Hospital Wholesome</a>
+            <ul class="nav nav-pills" id="crudTabs" role="tablist">
+                <li class="nav-item"><button class="nav-link text-white active" id="tab-pacientes" data-bs-toggle="tab" data-bs-target="#panel-pacientes" type="button">Pacientes</button></li>
+                <li class="nav-item"><button class="nav-link text-white" id="tab-medicos" data-bs-toggle="tab" data-bs-target="#panel-medicos" type="button">Médicos</button></li>
+                <li class="nav-item"><button class="nav-link text-white" id="tab-enfermeros" data-bs-toggle="tab" data-bs-target="#panel-enfermeros" type="button">Enfermeros</button></li>
+                <li class="nav-item"><button class="nav-link text-white" id="tab-citas" data-bs-toggle="tab" data-bs-target="#panel-citas" type="button">Citas</button></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container-fluid px-4 py-4">
+        <div class="tab-content" id="crudTabsContent">
+            
+            <div class="tab-pane fade show active" id="panel-pacientes">
+                <div class="row g-4">
+                    <div class="col-xl-4">
+                        <div class="card shadow-sm border-top border-success border-4 h-100">
+                            <div class="card-header bg-white fw-bold text-success">Formulario de Paciente</div>
+                            <div class="card-body">
+                                <form id="formPaciente">
+                                    <input type="hidden" id="p_id">
+                                    <div class="row g-2">
+                                        <div class="col-9 mb-2"><label class="form-label small mb-1">Nombre Completo</label><input type="text" id="p_nombre" class="form-control form-control-sm" required></div>
+                                        <div class="col-3 mb-2"><label class="form-label small mb-1">Edad</label><input type="number" id="p_edad" class="form-control form-control-sm" required></div>
+                                        <div class="col-6 mb-2"><label class="form-label small mb-1">Sexo</label><select id="p_sexo" class="form-select form-select-sm"><option value="M">Masculino</option><option value="F">Femenino</option></select></div>
+                                        <div class="col-6 mb-2"><label class="form-label small mb-1">Tipo Sangre</label><input type="text" id="p_sangre" class="form-control form-control-sm" required></div>
+                                        <div class="col-6 mb-2"><label class="form-label small mb-1">Teléfono</label><input type="text" id="p_numero" class="form-control form-control-sm" required></div>
+                                        <div class="col-6 mb-2"><label class="form-label small mb-1">Núm. Seguro</label><input type="text" id="p_seguro" class="form-control form-control-sm" required></div>
+                                        <div class="col-12 mb-2"><label class="form-label small mb-1">Domicilio</label><input type="text" id="p_domicilio" class="form-control form-control-sm" required></div>
+                                    </div>
+                                </form>
+                            </div>
+                            <div class="card-footer bg-white d-flex gap-2 justify-content-between py-3">
+                                <button type="button" class="btn btn-success btn-sm w-100" onclick="crudPacientes('C')">Registrar</button>
+                                <button type="button" class="btn btn-warning btn-sm w-100 text-dark" onclick="crudPacientes('U')">Actualizar</button>
+                                <button type="button" class="btn btn-danger btn-sm w-100" onclick="crudPacientes('D')">Borrar</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-8">
+                        <div class="card shadow-sm h-100">
+                            <div class="card-header bg-secondary text-white fw-bold">Registros en Base de Datos (Haga clic en una fila para editar)</div>
+                            <div class="card-body p-0"><div class="table-responsive"><table class="table table-sm table-hover align-middle mb-0">
+                                <thead class="table-light"><tr><th>_id</th><th>Nombre</th><th>Sexo</th><th>Edad</th><th>Sangre</th><th>Teléfono</th><th>N° Seguro</th><th>Domicilio</th></tr></thead>
+                                <tbody id="v_pacientes"></tbody>
+                            </table></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="panel-medicos">
+                <div class="row g-4">
+                    <div class="col-xl-4">
+                        <div class="card shadow-sm border-top border-info border-4 h-100">
+                            <div class="card-header bg-white fw-bold text-info">Formulario de Médico</div>
+                            <div class="card-body">
+                                <form id="formMedico">
+                                    <input type="hidden" id="m_id">
+                                    <div class="row g-2">
+                                        <div class="col-9 mb-2"><label class="form-label small mb-1">Nombre Completo</label><input type="text" id="m_nombre" class="form-control form-control-sm" required></div>
+                                        <div class="col-3 mb-2"><label class="form-label small mb-1">Edad</label><input type="number" id="m_edad" class="form-control form-control-sm" required></div>
+                                        <div class="col-6 mb-2"><label class="form-label small mb-1">Sexo</label><select id="m_sexo" class="form-select form-select-sm"><option value="M">M</option><option value="F">F</option></select></div>
+                                        <div class="col-6 mb-2"><label class="form-label small mb-1">Consultorio</label><input type="text" id="m_consultorio" class="form-control form-control-sm" required></div>
+                                        <div class="col-12 mb-2"><label class="form-label small mb-1">Especialidad</label><input type="text" id="m_especialidad" class="form-control form-control-sm" required></div>
+                                        <div class="col-6 mb-2"><label class="form-label small mb-1">Cédula Prof.</label><input type="text" id="m_cedula" class="form-control form-control-sm" required></div>
+                                        <div class="col-6 mb-2"><label class="form-label small mb-1">Correo</label><input type="email" id="m_correo" class="form-control form-control-sm" required></div>
+                                    </div>
+                                </form>
+                            </div>
+                            <div class="card-footer bg-white d-flex gap-2 justify-content-between py-3">
+                                <button type="button" class="btn btn-info text-white btn-sm w-100" onclick="crudMedicos('C')">Registrar</button>
+                                <button type="button" class="btn btn-warning btn-sm w-100 text-dark" onclick="crudMedicos('U')">Actualizar</button>
+                                <button type="button" class="btn btn-danger btn-sm w-100" onclick="crudMedicos('D')">Borrar</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-8">
+                        <div class="card shadow-sm h-100">
+                            <div class="card-header bg-secondary text-white fw-bold">Registros en Base de Datos</div>
+                            <div class="card-body p-0"><div class="table-responsive"><table class="table table-sm table-hover align-middle mb-0">
+                                <thead class="table-light"><tr><th>_id</th><th>Nombre</th><th>Sexo</th><th>Edad</th><th>Consultorio</th><th>Especialidad</th><th>Cédula</th><th>Correo</th></tr></thead>
+                                <tbody id="v_medicos"></tbody>
+                            </table></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="panel-enfermeros">
+                <div class="row g-4">
+                    <div class="col-xl-4">
+                        <div class="card shadow-sm border-top border-primary border-4 h-100">
+                            <div class="card-header bg-white fw-bold text-primary">Formulario de Enfermero</div>
+                            <div class="card-body">
+                                <form id="formEnfermero">
+                                    <input type="hidden" id="e_id">
+                                    <div class="row g-2">
+                                        <div class="col-9 mb-2"><label class="form-label small mb-1">Nombre Completo</label><input type="text" id="e_nombre" class="form-control form-control-sm" required></div>
+                                        <div class="col-3 mb-2"><label class="form-label small mb-1">Edad</label><input type="number" id="e_edad" class="form-control form-control-sm" required></div>
+                                        <div class="col-6 mb-2"><label class="form-label small mb-1">Sexo</label><select id="e_sexo" class="form-select form-select-sm"><option value="M">M</option><option value="F">F</option></select></div>
+                                        <div class="col-6 mb-2"><label class="form-label small mb-1">Consultorio</label><input type="text" id="e_consultorio" class="form-control form-control-sm" required></div>
+                                        <div class="col-12 mb-2"><label class="form-label small mb-1">Especialidad</label><input type="text" id="e_especialidad" class="form-control form-control-sm" required></div>
+                                        <div class="col-6 mb-2"><label class="form-label small mb-1">Cédula Prof.</label><input type="text" id="e_cedula" class="form-control form-control-sm" required></div>
+                                        <div class="col-6 mb-2"><label class="form-label small mb-1">Teléfono</label><input type="text" id="e_numero" class="form-control form-control-sm" required></div>
+                                        <div class="col-12 mb-2"><label class="form-label small mb-1">Correo</label><input type="email" id="e_correo" class="form-control form-control-sm" required></div>
+                                    </div>
+                                </form>
+                            </div>
+                            <div class="card-footer bg-white d-flex gap-2 justify-content-between py-3">
+                                <button type="button" class="btn btn-primary btn-sm w-100" onclick="crudEnfermeros('C')">Registrar</button>
+                                <button type="button" class="btn btn-warning btn-sm w-100 text-dark" onclick="crudEnfermeros('U')">Actualizar</button>
+                                <button type="button" class="btn btn-danger btn-sm w-100" onclick="crudEnfermeros('D')">Borrar</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-8">
+                        <div class="card shadow-sm h-100">
+                            <div class="card-header bg-secondary text-white fw-bold">Registros en Base de Datos</div>
+                            <div class="card-body p-0"><div class="table-responsive"><table class="table table-sm table-hover align-middle mb-0">
+                                <thead class="table-light"><tr><th>_id</th><th>Nombre</th><th>Sexo</th><th>Edad</th><th>Consultorio</th><th>Especialidad</th><th>Cédula</th><th>Teléfono</th><th>Correo</th></tr></thead>
+                                <tbody id="v_enfermeros"></tbody>
+                            </table></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="panel-citas">
+                <div class="row g-4">
+                    <div class="col-xl-4">
+                        <div class="card shadow-sm border-top border-warning border-4 h-100">
+                            <div class="card-header bg-white fw-bold text-warning">Formulario de Citas</div>
+                            <div class="card-body">
+                                <form id="formCita">
+                                    <input type="hidden" id="c_id">
+                                    <div class="row g-2">
+                                        <div class="col-12 mb-2"><label class="form-label small mb-1">Paciente</label><select id="c_paciente" class="form-select form-select-sm" required></select></div>
+                                        <div class="col-12 mb-2"><label class="form-label small mb-1">Médico Asignado</label><select id="c_medico" class="form-select form-select-sm" onchange="autoCompletarMedico(this.value)" required></select></div>
+                                        <div class="col-6 mb-2"><label class="form-label small mb-1">Consultorio (Auto)</label><input type="text" id="c_consultorio" class="form-control form-control-sm bg-light" readonly></div>
+                                        <div class="col-6 mb-2"><label class="form-label small mb-1">Especialidad (Auto)</label><input type="text" id="c_especialidad" class="form-control form-control-sm bg-light" readonly></div>
+                                        <div class="col-6 mb-2"><label class="form-label small mb-1">Fecha</label><input type="date" id="c_fecha" class="form-control form-control-sm" required></div>
+                                        <div class="col-6 mb-2"><label class="form-label small mb-1">Hora</label><input type="time" id="c_hora" class="form-control form-control-sm" required></div>
+                                        <div class="col-5 mb-2"><label class="form-label small mb-1">Costo ($)</label><input type="number" id="c_costo" class="form-control form-control-sm" required></div>
+                                        <div class="col-7 mb-2"><label class="form-label small mb-1">Estatus</label><select id="c_estatus" class="form-select form-select-sm"><option value="Agendada">Agendada</option><option value="Completada">Completada</option><option value="Cancelada">Cancelada</option></select></div>
+                                        <div class="col-12 mb-2"><label class="form-label small mb-1">Tipo de Cita</label><input type="text" id="c_tipo" class="form-control form-control-sm" required></div>
+                                        <div class="col-12 mb-2"><label class="form-label small mb-1">Anotaciones</label><textarea id="c_anotaciones" class="form-control form-control-sm" rows="2"></textarea></div>
+                                    </div>
+                                </form>
+                            </div>
+                            <div class="card-footer bg-white d-flex gap-2 justify-content-between py-3">
+                                <button type="button" class="btn btn-warning btn-sm w-100 text-dark" onclick="crudCitas('C')">Agendar</button>
+                                <button type="button" class="btn btn-info text-white btn-sm w-100" onclick="crudCitas('U')">Modificar</button>
+                                <button type="button" class="btn btn-danger btn-sm w-100" onclick="crudCitas('D')">Cancelar</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-8">
+                        <div class="card shadow-sm h-100">
+                            <div class="card-header bg-secondary text-white fw-bold">Registros en Base de Datos</div>
+                            <div class="card-body p-0"><div class="table-responsive"><table class="table table-sm table-hover align-middle mb-0">
+                                <thead class="table-light"><tr><th>_id</th><th>Paciente</th><th>Médico</th><th>Consultorio</th><th>Especialidad</th><th>Horario</th><th>Tipo</th><th>Costo</th><th>Estatus</th></tr></thead>
+                                <tbody id="v_citas"></tbody>
+                            </table></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Generador Id Simulación MongoDB
+        function generarObjectId() {
+            const timestamp = Math.floor(Date.now() / 1000).toString(16);
+            return timestamp + 'xxxxxxxxxxxxxxxx'.replace(/[x]/g, () => Math.floor(Math.random() * 16).toString(16)).toLowerCase();
+        }
+
+        let HospitalDB = {
+            pacientes: JSON.parse(localStorage.getItem('hdb_pacientes')) || [],
+            medicos: JSON.parse(localStorage.getItem('hdb_medicos')) || [],
+            enfermeros: JSON.parse(localStorage.getItem('hdb_enfermeros')) || [],
+            citas: JSON.parse(localStorage.getItem('hdb_citas')) || []
+        };
+
+        function syncDB() {
+            Object.keys(HospitalDB).forEach(key => localStorage.setItem(`hdb_${key}`, JSON.stringify(HospitalDB[key])));
+            renderAll();
+        }
+
+        function autoCompletarMedico(medicoId) {
+            const med = HospitalDB.medicos.find(m => m._id === medicoId);
+            document.getElementById('c_consultorio').value = med ? med.consultorio : '';
+            document.getElementById('c_especialidad').value = med ? med.especialidad : '';
+        }
+
+        // --- SISTEMAS DE SELECCIÓN DE FILAS (READ PARA MAPEAR AL FORMULARIO) ---
+        function seleccionarPaciente(id) {
+            const d = HospitalDB.pacientes.find(x => x._id === id);
+            if(!d) return;
+            document.getElementById('p_id').value = d._id;
+            document.getElementById('p_nombre').value = d.nombre;
+            document.getElementById('p_edad').value = d.edad;
+            document.getElementById('p_sexo').value = d.sexo;
+            document.getElementById('p_sangre').value = d.tipo_sangre;
+            document.getElementById('p_numero').value = d.numero;
+            document.getElementById('p_seguro').value = d.num_seguro;
+            document.getElementById('p_domicilio').value = d.domicilio;
+        }
+
+        function seleccionarMedico(id) {
+            const d = HospitalDB.medicos.find(x => x._id === id);
+            if(!d) return;
+            document.getElementById('m_id').value = d._id;
+            document.getElementById('m_nombre').value = d.nombre;
+            document.getElementById('m_edad').value = d.edad;
+            document.getElementById('m_sexo').value = d.sexo;
+            document.getElementById('m_consultorio').value = d.consultorio;
+            document.getElementById('m_especialidad').value = d.especialidad;
+            document.getElementById('m_cedula').value = d.cedula;
+            document.getElementById('m_correo').value = d.correo;
+        }
+
+        function seleccionarEnfermero(id) {
+            const d = HospitalDB.enfermeros.find(x => x._id === id);
+            if(!d) return;
+            document.getElementById('e_id').value = d._id;
+            document.getElementById('e_nombre').value = d.nombre;
+            document.getElementById('e_edad').value = d.edad;
+            document.getElementById('e_sexo').value = d.sexo;
+            document.getElementById('e_consultorio').value = d.consultorio;
+            document.getElementById('e_especialidad').value = d.especialidad;
+            document.getElementById('e_cedula').value = d.cedula;
+            document.getElementById('e_numero').value = d.numero;
+            document.getElementById('e_correo').value = d.correo;
+        }
+
+        function seleccionarCita(id) {
+            const d = HospitalDB.citas.find(x => x._id === id);
+            if(!d) return;
+            document.getElementById('c_id').value = d._id;
+            document.getElementById('c_paciente').value = d.pacienteId;
+            document.getElementById('c_medico').value = d.medicoId;
+            document.getElementById('c_consultorio').value = d.consultorio;
+            document.getElementById('c_especialidad').value = d.especialidad;
+            document.getElementById('c_fecha').value = d.fecha;
+            document.getElementById('c_hora').value = d.hora;
+            document.getElementById('c_costo').value = d.costo;
+            document.getElementById('c_estatus').value = d.estatus;
+            document.getElementById('c_tipo').value = d.tipo_cita;
+            document.getElementById('c_anotaciones').value = d.anotaciones;
+        }
+
+        // --- BOTONERAS CRUD DINÁMICAS POR SECCIÓN ---
+        function crudPacientes(accion) {
+            const id = document.getElementById('p_id').value;
+            const obj = {
+                nombre: document.getElementById('p_nombre').value, edad: parseInt(document.getElementById('p_edad').value),
+                sexo: document.getElementById('p_sexo').value, tipo_sangre: document.getElementById('p_sangre').value,
+                numero: document.getElementById('p_numero').value, num_seguro: document.getElementById('p_seguro').value,
+                domicilio: document.getElementById('p_domicilio').value
+            };
+            if(accion==='C'){ obj._id = generarObjectId(); HospitalDB.pacientes.push(obj); document.getElementById('formPaciente').reset(); }
+            if(accion==='U' && id){ const i = HospitalDB.pacientes.findIndex(x=>x._id===id); if(i>-1) HospitalDB.pacientes[i]={...obj, _id:id}; }
+            if(accion==='D' && id){ HospitalDB.pacientes = HospitalDB.pacientes.filter(x=>x._id!==id); document.getElementById('formPaciente').reset(); }
+            syncDB();
+        }
+
+        function crudMedicos(accion) {
+            const id = document.getElementById('m_id').value;
+            const obj = {
+                nombre: document.getElementById('m_nombre').value, edad: parseInt(document.getElementById('m_edad').value),
+                sexo: document.getElementById('m_sexo').value, consultorio: document.getElementById('m_consultorio').value,
+                especialidad: document.getElementById('m_especialidad').value, cedula: document.getElementById('m_cedula').value, correo: document.getElementById('m_correo').value
+            };
+            if(accion==='C'){ obj._id = generarObjectId(); HospitalDB.medicos.push(obj); document.getElementById('formMedico').reset(); }
+            if(accion==='U' && id){ const i = HospitalDB.medicos.findIndex(x=>x._id===id); if(i>-1) HospitalDB.medicos[i]={...obj, _id:id}; }
+            if(accion==='D' && id){ HospitalDB.medicos = HospitalDB.medicos.filter(x=>x._id!==id); document.getElementById('formMedico').reset(); }
+            syncDB();
+        }
+
+        function crudEnfermeros(accion) {
+            const id = document.getElementById('e_id').value;
+            const obj = {
+                nombre: document.getElementById('e_nombre').value, edad: parseInt(document.getElementById('e_edad').value),
+                sexo: document.getElementById('e_sexo').value, consultorio: document.getElementById('e_consultorio').value,
+                especialidad: document.getElementById('e_especialidad').value, cedula: document.getElementById('e_cedula').value,
+                numero: document.getElementById('e_numero').value, correo: document.getElementById('e_correo').value
+            };
+            if(accion==='C'){ obj._id = generarObjectId(); HospitalDB.enfermeros.push(obj); document.getElementById('formEnfermero').reset(); }
+            if(accion==='U' && id){ const i = HospitalDB.enfermeros.findIndex(x=>x._id===id); if(i>-1) HospitalDB.enfermeros[i]={...obj, _id:id}; }
+            if(accion==='D' && id){ HospitalDB.enfermeros = HospitalDB.enfermeros.filter(x=>x._id!==id); document.getElementById('formEnfermero').reset(); }
+            syncDB();
+        }
+
+        function crudCitas(accion) {
+            const id = document.getElementById('c_id').value;
+            const obj = {
+                pacienteId: document.getElementById('c_paciente').value, medicoId: document.getElementById('c_medico').value,
+                consultorio: document.getElementById('c_consultorio').value, especialidad: document.getElementById('c_especialidad').value,
+                fecha: document.getElementById('c_fecha').value, hora: document.getElementById('c_hora').value,
+                costo: parseFloat(document.getElementById('c_costo').value), estatus: document.getElementById('c_estatus').value,
+                tipo_cita: document.getElementById('c_tipo').value, anotaciones: document.getElementById('c_anotaciones').value
+            };
+            if(accion==='C'){ obj._id = generarObjectId(); HospitalDB.citas.push(obj); document.getElementById('formCita').reset(); }
+            if(accion==='U' && id){ const i = HospitalDB.citas.findIndex(x=>x._id===id); if(i>-1) HospitalDB.citas[i]={...obj, _id:id}; }
+            if(accion==='D' && id){ HospitalDB.citas = HospitalDB.citas.filter(x=>x._id!==id); document.getElementById('formCita').reset(); }
+            syncDB();
+        }
+
+        // --- SISTEMA DE RENDERS ASÍNCRONOS A TABLAS ---
+        function renderAll() {
+            const trVacia = (c) => `<tr><td colspan="${c}" class="text-center text-muted small py-3">Ningún documento guardado.</td></tr>`;
+            
+            // Tablas
+            const vp = document.getElementById('v_pacientes');
+            vp.innerHTML = HospitalDB.pacientes.length ? '' : trVacia(8);
+            HospitalDB.pacientes.forEach(d => {
+                vp.innerHTML += `<tr onclick="seleccionarPaciente('${d._id}')" style="cursor:pointer;"><td class="mongo-id">${d._id}</td><td><b>${d.nombre}</b></td><td>${d.sexo}</td><td>${d.edad}</td><td><span class="badge bg-secondary">${d.tipo_sangre}</span></td><td>${d.numero}</td><td>${d.num_seguro}</td><td>${d.domicilio}</td></tr>`;
+            });
+
+            const vm = document.getElementById('v_medicos');
+            vm.innerHTML = HospitalDB.medicos.length ? '' : trVacia(8);
+            HospitalDB.medicos.forEach(d => {
+                vm.innerHTML += `<tr onclick="seleccionarMedico('${d._id}')" style="cursor:pointer;"><td class="mongo-id">${d._id}</td><td><b>${d.nombre}</b></td><td>${d.sexo}</td><td>${d.edad}</td><td>${d.consultorio}</td><td>${d.especialidad}</td><td>${d.cedula}</td><td>${d.correo}</td></tr>`;
+            });
+
+            const ve = document.getElementById('v_enfermeros');
+            ve.innerHTML = HospitalDB.enfermeros.length ? '' : trVacia(9);
+            HospitalDB.enfermeros.forEach(d => {
+                ve.innerHTML += `<tr onclick="seleccionarEnfermero('${d._id}')" style="cursor:pointer;"><td class="mongo-id">${d._id}</td><td><b>${d.nombre}</b></td><td>${d.sexo}</td><td>${d.edad}</td><td>${d.consultorio}</td><td>${d.especialidad}</td><td>${d.cedula}</td><td>${d.numero}</td><td>${d.correo}</td></tr>`;
+            });
+
+            const vc = document.getElementById('v_citas');
+            vc.innerHTML = HospitalDB.citas.length ? '' : trVacia(9);
+            HospitalDB.citas.forEach(d => {
+                const p = HospitalDB.pacientes.find(x => x._id === d.pacienteId)?.nombre || 'Indefinido';
+                const m = HospitalDB.medicos.find(x => x._id === d.medicoId)?.nombre || 'Indefinido';
+                vc.innerHTML += `<tr onclick="seleccionarCita('${d._id}')" style="cursor:pointer;"><td class="mongo-id">${d._id}</td><td>${p}</td><td>${m}</td><td>${d.consultorio}</td><td>${d.especialidad}</td><td>${d.fecha} ${d.hora}</td><td>${d.tipo_cita}</td><td>$${d.costo}</td><td><span class="badge bg-dark">${d.estatus}</span></td></tr>`;
+            });
+
+            // Selects dinámicos para Citas
+            const selP = document.getElementById('c_paciente');
+            const selM = document.getElementById('c_medico');
+            selP.innerHTML = '<option value="">-- Buscar Paciente --</option>';
+            selM.innerHTML = '<option value="">-- Buscar Médico --</option>';
+            HospitalDB.pacientes.forEach(x => selP.innerHTML += `<option value="${x._id}">${x.nombre}</option>`);
+            HospitalDB.medicos.forEach(x => selM.innerHTML += `<option value="${x._id}">${x.nombre}</option>`);
+        }
+
+        // Enrutar automáticamente la pestaña activa al cargar si se accede desde index.html
+        window.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            const tab = params.get('tab');
+            if (tab) {
+                const triggerEl = document.querySelector(`#tab-${tab}`);
+                if (triggerEl) bootstrap.Tab.getOrCreateInstance(triggerEl).show();
+            }
+            renderAll();
+        });
+    </script>
+</body>
+</html>
